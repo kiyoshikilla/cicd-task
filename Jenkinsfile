@@ -17,7 +17,7 @@ pipeline {
         }
         stage('Build') {
             steps {
-                bat 'npm install'
+                bat 'npm install --cache .npm-cache'
             }
         }
         stage('Test') {
