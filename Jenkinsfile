@@ -3,6 +3,7 @@ pipeline {
     
     environment {
         APP_PORT = "${env.BRANCH_NAME == 'main' ? '3000' : '3001'}"
+        CONTAINER_NAME = "app-${env.BRANCH_NAME}"
     }
     
     tools {
@@ -32,7 +33,11 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                bat "docker run -d -p ${APP_PORT}:3000 app:${env.BRANCH_NAME}"
+                // Видаляємо старий контейнер, якщо він існує (ігноруємо помилку, якщо його ще немає)
+                bat "docker rm -f ${CONTAINER_NAME} || exit 0"
+                
+                // Запускаємо новий контейнер із фіксованим ім'ям
+                bat "docker run -d --name ${CONTAINER_NAME} -p ${APP_PORT}:3000 app:${env.BRANCH_NAME}"
             }
         }
     }
